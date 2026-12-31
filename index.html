@@ -1,0 +1,311 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KovraPulse | Independent Audio Space</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            DEFAULT: '#10b981', // Emerald 500
+                            hover: '#34d399',   // Emerald 400
+                            accent: '#06b6d4',  // Cyan 500
+                            dark: '#09090b',    // Zinc 950
+                            card: '#121215',
+                            cardHover: '#1c1c21',
+                            surface: '#050507'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.35s ease-out forwards',
+                        'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(18px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Smooth Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        /* Refined Glassmorphism */
+        .glass {
+            background: rgba(12, 12, 15, 0.78);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Ambient Background Glow */
+        .ambient-bg {
+            background: 
+                radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.16), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.14), transparent 35%),
+                #09090b;
+        }
+
+        /* Custom Audio Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: rgba(255,255,255,0.18);
+            height: 4px;
+            border-radius: 4px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #ffffff;
+            margin-top: -4px;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+        }
+        .group:hover input[type=range]::-webkit-slider-thumb,
+        input[type=range]:focus::-webkit-slider-thumb {
+            opacity: 1;
+        }
+        input[type=range]:hover::-webkit-slider-runnable-track {
+            background: linear-gradient(90deg, #10b981, #06b6d4);
+        }
+
+        /* Equalizer Animation */
+        .eq-bar {
+            width: 3px;
+            background: linear-gradient(to top, #10b981, #06b6d4);
+            border-radius: 2px;
+            animation: eq 0.75s ease-in-out infinite alternate;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; height: 60%; }
+        .eq-bar:nth-child(3) { animation-delay: 0.4s; height: 100%; }
+        @keyframes eq {
+            0% { height: 20%; }
+            100% { height: 100%; }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-brand-surface text-white font-sans antialiased h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- Animated Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-brand-surface flex flex-col items-center justify-center transition-all duration-700 ease-in-out">
+        <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-400 p-[2px] shadow-2xl shadow-emerald-500/30 animate-float">
+            <div class="w-full h-full bg-brand-dark rounded-[22px] flex items-center justify-center p-3">
+                <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="kpGradSplash" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#34d399"/>
+                            <stop offset="100%" stop-color="#22d3ee"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="60" cy="60" r="46" fill="none" stroke="url(#kpGradSplash)" stroke-width="4" stroke-dasharray="14 8"/>
+                    <path d="M40 34v52M40 60l32-26M48 53l28 33" stroke="url(#kpGradSplash)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <circle cx="88" cy="40" r="6" fill="#34d399"/>
+                </svg>
+            </div>
+        </div>
+        <h1 class="mt-6 text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-emerald-200 to-cyan-300 bg-clip-text text-transparent">KovraPulse</h1>
+        <p class="text-xs text-zinc-400 tracking-[0.3em] uppercase mt-2 font-semibold animate-pulse">Original Sound Vault</p>
+    </div>
+
+    <!-- App Shell -->
+    <div class="flex flex-1 overflow-hidden p-2 gap-2 pb-24 md:pb-2">
+        
+        <!-- Sidebar (Desktop) -->
+        <aside class="hidden md:flex flex-col w-64 bg-brand-dark rounded-2xl p-4 gap-6 shrink-0 border border-white/5">
+            <!-- Brand Identity with Custom Artwork -->
+            <div class="flex items-center gap-3 px-1">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-400 p-[1.5px] shadow-lg shadow-emerald-500/20">
+                    <div class="w-full h-full bg-brand-dark rounded-[10px] flex items-center justify-center p-1.5">
+                        <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="kpGradSide" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#34d399"/>
+                                    <stop offset="100%" stop-color="#22d3ee"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="60" cy="60" r="46" fill="none" stroke="url(#kpGradSide)" stroke-width="5"/>
+                            <path d="M40 34v52M40 60l32-26M48 53l28 33" stroke="url(#kpGradSide)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-emerald-200 to-cyan-300 bg-clip-text text-transparent">KovraPulse</h1>
+                    <p class="text-[10px] text-zinc-400 tracking-widest uppercase font-semibold">Audio Space</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex flex-col gap-1.5">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-white bg-white/10 font-medium transition-all hover:bg-white/15">
+                    <i class="fa-solid fa-compass w-5 text-center text-brand"></i>
+                    <span>Discover</span>
+                </button>
+                <button onclick="switchTab('allsongs')" id="nav-allsongs" class="nav-btn flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-zinc-400 font-medium transition-all hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-list-ul w-5 text-center"></i>
+                    <span>All Songs</span>
+                </button>
+                <button onclick="switchTab('search')" id="nav-search" class="nav-btn flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-zinc-400 font-medium transition-all hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-magnifying-glass w-5 text-center"></i>
+                    <span>Search</span>
+                </button>
+                <button onclick="switchTab('library')" id="nav-library" class="nav-btn flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-zinc-400 font-medium transition-all hover:text-white hover:bg-white/5">
+                    <i class="fa-solid fa-heart w-5 text-center"></i>
+                    <span>My Favorite Songs</span>
+                    <span id="sidebar-fav-count" class="ml-auto text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">0</span>
+                </button>
+            </nav>
+
+            <!-- Quick Tip Box -->
+            <div class="mt-auto bg-gradient-to-br from-zinc-900 to-zinc-950 rounded-2xl p-4 border border-white/10 relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-500/15 rounded-full blur-2xl"></div>
+                <p class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">KovraPulse</p>
+                <p class="text-xs text-zinc-300 leading-relaxed mb-3">Search any song or artist and play instantly.</p>
+                <button onclick="switchTab('allsongs')" class="w-full py-2 bg-gradient-to-r from-emerald-500 to-cyan-500 text-black text-xs font-bold rounded-full hover:opacity-90 active:scale-95 transition-all shadow-lg shadow-emerald-500/20">
+                    Explore All Songs
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Scrollable Content -->
+        <main class="flex-1 ambient-bg rounded-2xl overflow-y-auto relative border border-white/5 scroll-smooth" id="main-scroll">
+            
+            <!-- Sticky Header -->
+            <header class="sticky top-0 z-20 glass px-4 md:px-6 py-3.5 flex items-center justify-between gap-4 border-b border-white/5">
+                <!-- Mobile Brand -->
+                <div class="flex md:hidden items-center gap-2 shrink-0">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-cyan-400 flex items-center justify-center p-1">
+                        <svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+                            <path d="M40 34v52M40 60l32-26M48 53l28 33" stroke="#050507" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </div>
+                    <span class="font-bold text-base tracking-tight">KovraPulse</span>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="flex-1 min-w-0 max-w-lg relative group">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 group-focus-within:text-emerald-400 transition-colors text-xs sm:text-sm"></i>
+                    <input type="text" id="global-search-input" placeholder="Search" 
+                        class="w-full bg-white/5 hover:bg-white/10 focus:bg-white/10 text-xs sm:text-sm text-white placeholder-zinc-400 pl-9 pr-8 py-2 sm:py-2.5 rounded-full border border-white/10 focus:border-emerald-500/50 focus:outline-none transition-all">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Right Header Status Badge (Clean & Minimal) -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="openFullPlayer()" id="open-full-player-btn" class="hidden items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-full text-xs font-bold transition-all">
+                        <i class="fa-solid fa-expand"></i>
+                        <span class="hidden sm:inline">Now Playing</span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-2 bg-white/5 px-3.5 py-1.5 rounded-full border border-white/10">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-xs font-medium text-zinc-300">HD Audio</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- VIEW 1: DISCOVER (HOME) -->
+            <section id="view-home" class="p-4 md:p-6 space-y-8 animate-fade-in">
+                <!-- Hero Banner with Custom Generated Cover Art -->
+                <div class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-emerald-950/90 via-zinc-900/90 to-cyan-950/80 p-6 md:p-8 border border-white/10 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="relative z-10 max-w-xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold mb-3 border border-emerald-500/30">
+                            <i class="fa-solid fa-sparkles"></i> KovraPulse Originals
+                        </span>
+                        <h2 id="greeting-text" class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight leading-tight">Good Day!</h2>
+                        <p class="text-zinc-300 text-sm md:text-base mb-6 leading-relaxed">Search and listen to songs seamlessly without sign-in, IDs, or clutter.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="quickSearch('Global Top Hits')" class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-cyan-400 text-black font-bold rounded-full text-sm transition-transform hover:scale-105 active:scale-95 flex items-center gap-2 shadow-lg shadow-emerald-500/25">
+                                <i class="fa-solid fa-play"></i> Play Trending
+                            </button>
+                            <button onclick="switchTab('allsongs')" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-full text-sm transition-all border border-white/10">
+                                Browse All Songs
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom SVG Emblem Artwork -->
+                    <div class="relative shrink-0 animate-float">
+                        <div class="w-36 h-36 md:w-44 md:h-44 rounded-2xl bg-gradient-to-br from-emerald-950 via-zinc-950 to-cyan-950 p-4 shadow-2xl shadow-emerald-500/20 border border-white/15 flex items-center justify-center">
+                            <svg viewBox="0 0 180 180" class="w-full h-full" aria-label="KovraPulse Emblem">
+                                <defs>
+                                    <linearGradient id="kpHero" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#34d399"/>
+                                        <stop offset="100%" stop-color="#22d3ee"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="90" cy="90" r="72" fill="none" stroke="url(#kpHero)" stroke-width="3" opacity="0.45"/>
+                                <circle cx="90" cy="90" r="54" fill="none" stroke="url(#kpHero)" stroke-width="2" stroke-dasharray="10 8" opacity="0.7"/>
+                                <path d="M62 50v80M62 90l48-40M74 80l42 50" stroke="url(#kpHero)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                                <circle cx="130" cy="60" r="8" fill="#34d399"/>
+                            </svg>
+                        </div>
+                        <div class="absolute -bottom-3 -right-3 bg-brand-dark border border-white/10 px-3 py-1.5 rounded-full shadow-xl flex items-center gap-2 text-xs font-semibold">
+                            <i class="fa-solid fa-wave-square text-emerald-400"></i> KovraPulse
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Genres / Moods -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-400 mb-3">Quick Picks</h3>
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="quickSearch('The Weeknd')" class="shrink-0 px-4 py-2 rounded-full bg-brand-card hover:bg-brand-cardHover border border-white/10 text-xs font-semibold transition-all hover:border-emerald-500/50">The Weeknd</button>
+                        <button onclick="quickSearch('Arijit Singh')" class="shrink-0 px-4 py-2 rounded-full bg-brand-card hover:bg-brand-cardHover border border-white/10 text-xs font-semibold transition-all hover:border-emerald-500/50">Arijit Singh</button>
+                        <button onclick="quickSearch('Lofi Chill')" class="shrink-0 px-4 py-2 rounded-full bg-brand-card hover:bg-brand-cardHover border border-white/10 text-xs font-semibold transition-all hover:border-emerald-500/50">Lofi Chill</button>
+                        <button onclick="quickSearch('Pop Hits 2026')" class="shrink-0 px-4 py-2 rounded-full bg-brand-card hover:bg-brand-cardHover border border-white/10 text-xs font-semibold transition-all hover:border-emerald-500/50">Pop Hits</button>
+                        <button onclick="quickSearch('EDM Electronic')" class="shrink-0 px-4 py-2 rounded-full bg-brand-card hover:bg-brand-cardHover border border-white/10 text-xs font-semibold transition-all hover:border-emerald-500/50">Electronic</button>
+                    </div>
+                </div>
+
+                <!-- Trending Grid -->
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold tracking-tight">Trending Now</h3>
+                        <button onclick="switchTab('allsongs')" class="text-xs text-emerald-400 hover:underline font-semibold">View All</button>
+                    </div>
+                    <div id="home-trending-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <div id="discover-load-more-status" class="py-6 text-center text-xs text-zinc-400">
+                        <span id="discover-loader" class="hidden inline-fl
